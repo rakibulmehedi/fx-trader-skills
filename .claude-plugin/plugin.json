@@ -1,0 +1,14 @@
+{
+  "name": "fx-trader-skills",
+  "description": "Five Claude skills for forex and gold traders: an odds history check, a pre-trade risk and lot-size check, a chart scanner, an opening-range plan and an economic calendar. Analysis and education only; no orders.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Rakibul Islam Mehedi",
+    "url": "https://github.com/rakibulmehedi"
+  },
+  "homepage": "https://github.com/rakibulmehedi/fx-trader-skills",
+  "repository": "https://github.com/rakibulmehedi/fx-trader-skills",
+  "license": "MIT",
+  "keywords": ["claude-code", "claude-skills", "forex", "gold", "xauusd", "risk-management", "opening-range-breakout", "economic-calendar"],
+  "skills": "./"
+}

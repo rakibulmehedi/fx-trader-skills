@@ -1,0 +1,98 @@
+[
+ {
+  "title": "Private Sector Credit m/m",
+  "country": "AUD",
+  "date": "2026-12-20T19:30:00-05:00",
+  "impact": "Low",
+  "forecast": "0.4%",
+  "previous": "0.4%"
+ },
+ {
+  "title": "1-y Loan Prime Rate",
+  "country": "CNY",
+  "date": "2026-12-20T20:00:00-05:00",
+  "impact": "Low",
+  "forecast": "3.00%",
+  "previous": "3.00%"
+ },
+ {
+  "title": "German Buba Monthly Report",
+  "country": "EUR",
+  "date": "2026-12-21T06:00:00-05:00",
+  "impact": "Low",
+  "forecast": "",
+  "previous": ""
+ },
+ {
+  "title": "Consumer Confidence",
+  "country": "EUR",
+  "date": "2026-12-21T10:00:00-05:00",
+  "impact": "Low",
+  "forecast": "-17",
+  "previous": "-17"
+ },
+ {
+  "title": "CB Consumer Confidence",
+  "country": "USD",
+  "date": "2026-12-22T10:00:00-05:00",
+  "impact": "Medium",
+  "forecast": "101.6",
+  "previous": "103.3"
+ },
+ {
+  "title": "GDP m/m",
+  "country": "CAD",
+  "date": "2026-12-23T08:30:00-05:00",
+  "impact": "High",
+  "forecast": "0.2%",
+  "previous": "-0.3%"
+ },
+ {
+  "title": "Core PCE Price Index m/m",
+  "country": "USD",
+  "date": "2026-12-23T08:30:00-05:00",
+  "impact": "High",
+  "forecast": "0.2%",
+  "previous": "0.3%"
+ },
+ {
+  "title": "Final GDP q/q",
+  "country": "USD",
+  "date": "2026-12-23T08:30:00-05:00",
+  "impact": "High",
+  "forecast": "4.3%",
+  "previous": "4.3%"
+ },
+ {
+  "title": "Final GDP Price Index q/q",
+  "country": "USD",
+  "date": "2026-12-23T08:30:00-05:00",
+  "impact": "Medium",
+  "forecast": "1.9%",
+  "previous": "1.9%"
+ },
+ {
+  "title": "BOJ Gov Ueda Speaks",
+  "country": "JPY",
+  "date": "2026-12-23T20:05:00-05:00",
+  "impact": "High",
+  "forecast": "",
+  "previous": ""
+ },
+ {
+  "title": "German Bank Holiday",
+  "country": "EUR",
+  "date": "2026-12-24T02:02:00-05:00",
+  "impact": "Holiday",
+  "forecast": "",
+  "previous": ""
+ },
+ {
+  "title": "Tokyo Core CPI y/y",
+  "country": "JPY",
+  "date": "2026-12-24T18:30:00-05:00",
+  "impact": "Medium",
+  "forecast": "3.2%",
+  "previous": "2.9%"
+ }
+]

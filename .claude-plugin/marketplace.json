@@ -1,0 +1,18 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "fx-trader-skills",
+  "description": "Forex and gold skills for Claude: analysis and education only.",
+  "owner": {
+    "name": "Rakibul Islam Mehedi",
+    "url": "https://github.com/rakibulmehedi"
+  },
+  "plugins": [
+    {
+      "name": "fx-trader-skills",
+      "description": "Five Claude skills for forex and gold: fx-odds, fx-risk, fx-scanner, fx-entry-exit, fx-news. No order execution, no broker connection.",
+      "source": "./",
+      "category": "productivity",
+      "homepage": "https://github.com/rakibulmehedi/fx-trader-skills"
+    }
+  ]
+}
