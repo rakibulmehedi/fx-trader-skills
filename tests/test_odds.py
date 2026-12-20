@@ -28,14 +28,16 @@ class OddsTests(unittest.TestCase):
         self.assertEqual(o.verdict, odds.INSUFFICIENT)
         self.assertIsNone(o.target_pct)
 
-    def test_rising_market_favours_the_buy_and_punishes_the_sell(self):
-        bars, _ = market(0.0002)
+    def test_past_drift_never_hands_one_side_an_edge(self):
+        # Past direction is noise at this sample size: a market that drifted up must read the same for a buy and a
+        # sell with mirrored levels, and a 1R idea must sit near its 50% break-even.
+        bars = [b for b in weekday_bars(odds.Bar, utc(2026, 10, 5), 30, drift=0.00003, spread=0.0)
+                if b.t + odds.STEP <= T_PUB]  # no spread: only the drift (a 20%+ rise over the month) could tell the sides apart
         price = bars[-1].c
-        buy = odds.calculate(plan("buy", price, price * 0.997, price * 1.003, price), bars, replays=400)
-        sell = odds.calculate(plan("sell", price, price * 1.003, price * 0.997, price), bars, replays=400)
-        self.assertGreater(buy.target_pct, 80)
-        self.assertLess(sell.target_pct, 20)
-        self.assertEqual(sell.verdict, odds.AGAINST)
+        buy = odds.calculate(plan("buy", price, price * 0.9992, price * 1.0008, price), bars, replays=3000)
+        sell = odds.calculate(plan("sell", price, price * 1.0008, price * 0.9992, price), bars, replays=3000)
+        self.assertLessEqual(abs(buy.target_pct - sell.target_pct), 6)
+        self.assertTrue(40 <= buy.target_pct <= 60, buy)
 
     def test_stop_and_target_in_one_bar_counts_as_a_loss(self):
         p = plan("buy", 1.1000, 1.0950, 1.1050, 1.1000)
@@ -61,8 +63,8 @@ class OddsTests(unittest.TestCase):
             price = [b for b in bars if b.t + odds.STEP <= T_PUB][-1].c
             out = io.StringIO()
             with redirect_stdout(out):
-                code = odds.main(["--csv", fh.name, "--side", "buy", "--entry", f"{price*1.0002:.5f}", "--stop", f"{price*0.997:.5f}",
-                                  "--target", f"{price*1.003:.5f}", "--valid-minutes", "60", "--replays", "1000"])
+                code = odds.main(["--csv", fh.name, "--side", "buy", "--entry", f"{price*1.0002:.5f}", "--stop", f"{price*0.9992:.5f}",
+                                  "--target", f"{price*1.0012:.5f}", "--valid-minutes", "60", "--replays", "1000"])
             self.assertEqual(code, 0)
             self.assertIn("not a forecast", out.getvalue())
         finally:

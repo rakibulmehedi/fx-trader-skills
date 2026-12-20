@@ -39,3 +39,7 @@ Data: `--csv PATH` (an MT5 "Export Bars" M5 CSV, tab or comma separated; `--poin
 ## How to report it
 
 Lead with the verdict and the edge, then the replay counts and the same-geometry history line. Say it is a history check. Do not tell the user to take or skip the trade.
+
+## Why past direction is taken out
+
+Each time-of-day slot holds only a few hundred past steps, so their average direction is noise that every replay would share: before this fix a driftless market read anywhere from 42% to 58% for a 1R idea. The replay keeps the size of moves, their time-of-day shape and the spread, and leaves direction to your idea. The number answers "given how this market moves, how often do these levels hit target before stop", not "where will price go".

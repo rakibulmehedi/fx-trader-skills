@@ -23,7 +23,7 @@ Every folder is self-contained, so you can copy just one. Python 3.10 or newer i
 
 | Skill | What it does | Example |
 |---|---|---|
-| `fx-odds` | History check for a trade idea: replays it 10,000 times on resampled M5 history, re-runs it on every real past day, and compares the target share with break-even. Not a forecast. | `python3 fx-odds/odds.py --csv EURUSD_M5.csv --side buy --entry 1.1002 --stop 1.0970 --target 1.1040 --valid-minutes 60` |
+| `fx-odds` | History check for a trade idea: replays it 10,000 times on resampled M5 history (size and time-of-day shape of moves kept, past direction taken out as noise), re-runs it on every real past day, and compares the target share with break-even. Not a forecast. | `python3 fx-odds/odds.py --csv EURUSD_M5.csv --side buy --entry 1.1002 --stop 1.0970 --target 1.1040 --valid-minutes 60` |
 | `fx-risk` | PASS/BLOCK check and lot sizing for FX and gold. Never sizes up past your risk %; says plainly when the stop is too wide for the account. | `python3 fx-risk/risk.py --symbol XAUUSD --balance 1000 --entry 2000 --stop 1995 --limits fx-risk/limits.example.json` |
 | `fx-scanner` | Ranks symbols on 20-bar breakouts, RSI14, 20-period MA reclaim and the Asian range with London-open status. Rejects symbols with missing bars. | `python3 fx-scanner/scanner.py --yahoo EURUSD=X,GBPUSD=X,GC=F --tf 60` |
 | `fx-entry-exit` | London / New York opening-range breakout plan: trigger on a completed closing bar, stop and target options, hard time-stop. Prints a plan only. | `python3 fx-entry-exit/orb.py --csv EURUSD_M5.csv --session ny --stop atr:1.5 --target-r 2` |

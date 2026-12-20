@@ -20,6 +20,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import random
 import re
 import sys
@@ -231,8 +232,9 @@ def _first_bar(t: datetime) -> datetime:
     return base if base == t else base + STEP
 
 
-def walk(plan: Plan, bars: Sequence[tuple], scale: float = 1.0) -> str:
-    """One path. `bars` are (open time, bid o, h, l, c, spread) in time order; `scale` multiplies the plan levels."""
+def walk(plan: Plan, bars: Sequence[tuple], scale: float = 1.0, start: float | None = None) -> str:
+    """One path. `bars` are (open time, bid o, h, l, c, spread) in time order; `scale` multiplies the plan levels;
+    `start`, the bid just before the first bar, lets a gap across the entry at the first bar count."""
     buy = plan.side == "buy"
     sign = 1.0 if buy else -1.0
     e, s, tg = sign * plan.entry * scale, sign * plan.stop * scale, sign * plan.target * scale
@@ -246,11 +248,16 @@ def walk(plan: Plan, bars: Sequence[tuple], scale: float = 1.0) -> str:
             fo, fh, fl, fc = -o, -lo, -h, -c
             xl, xh = -(h + sp), -(lo + sp)
         if end is None:
-            if at + STEP > plan.t_valid:
+            if at >= plan.t_valid:
                 return NOT_FILLED
+            if prev_fc is None and start is not None:
+                prev_fc = start + sp if buy else -start
             crossed = prev_fc is not None and (prev_fc - e) * (fo - e) < 0
             prev_fc = fc
-            if not (crossed or fl <= e <= fh):
+            touched = crossed or fl <= e <= fh
+            if at + STEP > plan.t_valid:
+                return LOSS if touched else NOT_FILLED  # straddles the window's end: ambiguous if it reaches the entry
+            if not touched:
                 continue
             if xl <= s or xh >= tg:
                 return LOSS
@@ -283,7 +290,7 @@ def _replay(plan: Plan, schedule, pools, rng: random.Random) -> str:
         ro, rh, rl, rc, rs = pool[int(rng.random() * len(pool))]
         path.append((t, price * ro, price * rh, price * rl, price * rc, price * rs))
         price *= rc
-    return walk(plan, path)
+    return walk(plan, path, start=plan.price)
 
 
 def history_check(plan: Plan, bars: Sequence[Bar]) -> tuple[int, int, int]:
@@ -306,10 +313,20 @@ def history_check(plan: Plan, bars: Sequence[Bar]) -> tuple[int, int, int]:
                 break
             path.append(row)
         days += 1
-        verdict = walk(moved, path, scale=ref / plan.price)
+        verdict = walk(moved, path, scale=ref / plan.price, start=ref)
         wins += verdict == WIN
         losses += verdict == LOSS
     return wins, losses, days
+
+
+def _driftless(pool):
+    """The pool with its average close-to-close move taken out. With a few hundred steps per time-of-day slot the
+    average is noise every replay would share (a driftless market read 42-58% at 1R before this), so the replay keeps
+    the size of move, its time-of-day shape and the spread, and leaves direction to the idea."""
+    if not pool:
+        return pool
+    k = math.exp(-sum(math.log(st[3]) for st in pool) / len(pool))
+    return [(o * k, h * k, lo * k, c * k, sp) for o, h, lo, c, sp in pool]
 
 
 def _verdict(edge: int) -> str:
@@ -331,8 +348,8 @@ def calculate(plan: Plan, bars: Sequence[Bar], *, replays: int = REPLAYS) -> Odd
         pools = []
         for t in schedule:
             s = _slot(t)
-            pools.append([st for k in range(s - SLOT_WINDOW, s + SLOT_WINDOW + 1)
-                          for st in by_slot.get(k % _SLOTS_PER_DAY, ())])
+            pools.append(_driftless([st for k in range(s - SLOT_WINDOW, s + SLOT_WINDOW + 1)
+                                     for st in by_slot.get(k % _SLOTS_PER_DAY, ())]))
         rng = random.Random(seed)
         for _ in range(replays):
             counts[_replay(plan, schedule, pools, rng)] += 1
