@@ -256,7 +256,9 @@ def walk(plan: Plan, bars: Sequence[tuple], scale: float = 1.0, start: float | N
             prev_fc = fc
             touched = crossed or fl <= e <= fh
             if at + STEP > plan.t_valid:
-                return LOSS if touched else NOT_FILLED  # straddles the window's end: ambiguous if it reaches the entry
+                # The window ends inside this bar. Live ideas resolve on ticks, where a fill before the end is an
+                # ordinary fill and one after it is none; a bar cannot tell which, so it leaves the decided pool.
+                return NOT_FILLED
             if not touched:
                 continue
             if xl <= s or xh >= tg:
